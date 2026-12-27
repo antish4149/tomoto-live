@@ -10,12 +10,14 @@ import { evalRoutes } from './routes/eval.js';
 import { authRoutes, seedAdmin } from './routes/auth.js';
 import { orderRoutes } from './routes/orders.js';
 import { paymentRoutes } from './routes/payments.js';
+import { riderRoutes } from './routes/riders.js';
+import { startDispatch } from './dispatch.js';
 
 const app = Fastify({ logger: true });
 registerErrors(app);
 await app.register(jwt, { secret: config.jwtSecret });
 await app.register(swagger, { openapi: {
-  info: { title: 'Tomato Live', version: '0.2.0' },
+  info: { title: 'Tomato Live', version: '0.3.0' },
   components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } } },
 } });
 await app.register(swaggerUi, { routePrefix: '/docs' });
@@ -28,8 +30,10 @@ app.get('/health', async () => {
 await app.register(authRoutes);
 await app.register(orderRoutes);
 await app.register(paymentRoutes);
+await app.register(riderRoutes);
 if (config.evalHooks) await app.register(evalRoutes);
 
 await migrate();
 await seedAdmin();
+startDispatch((err) => app.log.error(err));
 await app.listen({ port: config.port, host: '0.0.0.0' });
