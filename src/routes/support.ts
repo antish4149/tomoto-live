@@ -10,6 +10,8 @@ const security = [{ bearerAuth: [] }];
 export async function supportRoutes(app: FastifyInstance) {
   app.post<{ Body: { question: string; order_id?: string } }>('/api/support/ask', {
     onRequest: allow('customer'),
+    config: { rateLimit: { max: 10, timeWindow: '1 minute',
+      keyGenerator: (req) => req.headers.authorization ?? req.ip } },
     schema: { security, body: { type: 'object', required: ['question'], properties: {
       question: { type: 'string', minLength: 1, maxLength: 500 },
       order_id: { type: 'string', format: 'uuid' } } } },

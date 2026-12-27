@@ -13,6 +13,7 @@ export function registerErrors(app: FastifyInstance) {
     if (status >= 500) req.log.error(err);
     const code = err instanceof AppError ? err.code
       : err.validation ? 'VALIDATION_ERROR'
+      : status === 429 ? 'RATE_LIMITED'
       : status >= 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR';
     const message = status >= 500 ? 'Something went wrong' : err.message;
     reply.status(status).send({ error: { code, message } });

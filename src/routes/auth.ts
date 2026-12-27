@@ -42,6 +42,7 @@ export async function authRoutes(app: FastifyInstance) {
     });
 
   app.post<{ Body: { email: string; password: string } }>('/api/auth/login', {
+    config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
     schema: { body: { type: 'object', required: ['email', 'password'], properties: { email, password } } },
   }, async (req) => {
     const { rows } = await db.query('SELECT id, role, password_hash FROM users WHERE email=$1',

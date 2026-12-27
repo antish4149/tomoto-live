@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import jwt from '@fastify/jwt';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
+import rateLimit from '@fastify/rate-limit';
 import { config } from './config.js';
 import { db, migrate } from './db.js';
 import { redis } from './redis.js';
@@ -15,11 +16,12 @@ import { startDispatch } from './dispatch.js';
 import { trackRoutes } from './routes/track.js';
 import { supportRoutes } from './routes/support.js';
 
-const app = Fastify({ logger: true });
+// trustProxy: the host terminates TLS in front of us, so read the real client IP
+const app = Fastify({ logger: true, trustProxy: true });
 registerErrors(app);
 await app.register(jwt, { secret: config.jwtSecret });
 await app.register(swagger, { openapi: {
-  info: { title: 'Tomato Live', version: '0.4.0' },
+  info: { title: 'Tomato Live', version: '1.0.0' },
   components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } } },
 } });
 await app.register(swaggerUi, { routePrefix: '/docs' });
@@ -29,6 +31,8 @@ app.get('/health', async () => {
   await redis.ping();
   return { ok: true };
 });
+// opt-in per route, so rider pings and load tests are never throttled
+await app.register(rateLimit, { global: false, redis });
 await app.register(authRoutes);
 await app.register(orderRoutes);
 await app.register(paymentRoutes);
