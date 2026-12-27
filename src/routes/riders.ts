@@ -4,6 +4,7 @@ import { AppError } from '../errors.js';
 import { allow } from '../auth.js';
 import { saveLocation } from '../locations.js';
 import { acceptOffer } from '../dispatch.js';
+import { orderChanged } from '../events.js';
 
 const uuid = { type: 'string', format: 'uuid' };
 const params = { type: 'object', properties: { id: uuid, offerId: uuid } };
@@ -39,5 +40,9 @@ export async function riderRoutes(app: FastifyInstance) {
 
   app.post<{ Params: { id: string; offerId: string } }>('/api/riders/:id/offers/:offerId/accept', {
     ...guard, schema: { security, params },
-  }, async (req) => acceptOffer(req.params.offerId, req.user.sub));
+  }, async (req) => {
+    const result = await acceptOffer(req.params.offerId, req.user.sub);
+    await orderChanged(result.order_id).catch((err) => req.log.error(err));
+    return result;
+  });
 }

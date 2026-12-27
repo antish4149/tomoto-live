@@ -4,6 +4,7 @@ import { db, transaction } from '../db.js';
 import { AppError } from '../errors.js';
 import { allow } from '../auth.js';
 import { enqueueDispatch } from '../queue.js';
+import { orderChanged } from '../events.js';
 import { addEvent, assertParticipant, changeStatus, toOrder, type Status } from '../orders.js';
 
 interface Item { name: string; qty: number; price: number }
@@ -79,6 +80,7 @@ export async function orderRoutes(app: FastifyInstance) {
       status: { type: 'string', enum: ['ACCEPTED', 'READY', 'PICKED_UP', 'DELIVERED', 'CANCELLED'] } } } },
   }, async (req) => {
     const order = await changeStatus(req.params.id, req.body.status, req.user);
+    await orderChanged(order.id).catch((err) => req.log.error(err));
     // queued after commit; if this fails the sweeper still finds the order
     if (order.status === 'READY') await enqueueDispatch(order.id).catch((err) => req.log.error(err));
     return order;

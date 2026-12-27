@@ -4,7 +4,8 @@ export const OFFLINE_AFTER_MS = 60_000;
 
 /** One round trip to Redis per ping; Postgres is never touched. */
 export async function saveLocation(riderId: string, lat: number, lng: number) {
-  await redis.multi().geoadd(GEO_KEY, lng, lat, riderId).zadd(SEEN_KEY, Date.now(), riderId).exec();
+  await redis.multi().geoadd(GEO_KEY, lng, lat, riderId).zadd(SEEN_KEY, Date.now(), riderId)
+    .publish(`rider:${riderId}`, '1').exec();
 }
 
 /** Online riders within the radius, nearest first. */
