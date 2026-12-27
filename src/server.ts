@@ -12,12 +12,14 @@ import { orderRoutes } from './routes/orders.js';
 import { paymentRoutes } from './routes/payments.js';
 import { riderRoutes } from './routes/riders.js';
 import { startDispatch } from './dispatch.js';
+import { trackRoutes } from './routes/track.js';
+import { supportRoutes } from './routes/support.js';
 
 const app = Fastify({ logger: true });
 registerErrors(app);
 await app.register(jwt, { secret: config.jwtSecret });
 await app.register(swagger, { openapi: {
-  info: { title: 'Tomato Live', version: '0.3.0' },
+  info: { title: 'Tomato Live', version: '0.4.0' },
   components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } } },
 } });
 await app.register(swaggerUi, { routePrefix: '/docs' });
@@ -31,6 +33,8 @@ await app.register(authRoutes);
 await app.register(orderRoutes);
 await app.register(paymentRoutes);
 await app.register(riderRoutes);
+await app.register(trackRoutes);
+await app.register(supportRoutes);
 if (config.evalHooks) await app.register(evalRoutes);
 
 await migrate();

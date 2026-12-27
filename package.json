@@ -10,7 +10,7 @@
     "dev": "tsx watch --env-file=.env src/server.ts",
     "build": "tsc && cp src/schema.sql dist/",
     "start": "node dist/server.js",
-    "test": "node --test --test-concurrency=1 test/orders.test.mjs test/dispatch.test.mjs"
+    "test": "node --test --test-concurrency=1 test/orders.test.mjs test/dispatch.test.mjs test/tracking.test.mjs"
   },
   "dependencies": {
     "@fastify/jwt": "^10.2.10",
